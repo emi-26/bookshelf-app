@@ -12,9 +12,9 @@ class IsbnController extends Controller
     /**
      * ISBNをもとにGoogle Books APIから書籍情報を取得する。
      *
-     * ISBNが13桁でない場合は422、APIエラーや通信失敗の場合は502、
-     * 書籍が見つからない場合は404を返す。
-     * 取得成功時は書籍情報をJSON形式で返す。
+     * @param  IsbnSearchRequest  $request  検証済みの検索リクエスト
+     * @param  string  $isbn  検索対象のISBN
+     * @return JsonResponse 書籍情報またはエラーレスポンス
      */
     public function show(IsbnSearchRequest $request, string $isbn): JsonResponse
     {

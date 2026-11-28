@@ -14,11 +14,10 @@ use Illuminate\View\View;
 class BookController extends Controller
 {
     /**
-     * 書籍一覧を検索条件に応じて取得し、表示する。
+     * 書籍一覧を検索・絞り込み・並び替え条件に応じて表示する。
      *
-     * タイトル・著者名による検索、ジャンルの絞り込み、
-     * 登録日時・タイトル・平均評価による並び替えに対応する。
-     * 検索結果は10件ずつページネーションする。
+     * @param  BookIndexRequest  $request  検索条件
+     * @return View 書籍一覧画面
      */
     public function index(BookIndexRequest $request): View
     {
@@ -68,6 +67,11 @@ class BookController extends Controller
         return view('books.index', compact('books', 'genres'));
     }
 
+    /**
+     * 書籍登録画面を表示する。
+     *
+     * @return View 書籍登録画面
+     */
     public function create(): View
     {
         $genres = Genre::all();
@@ -76,9 +80,10 @@ class BookController extends Controller
     }
 
     /**
-     * 書籍を登録し、選択されたジャンルを関連付ける。
+     * 書籍を登録し、ジャンルを関連付ける。
      *
-     * 書籍とジャンルの関連付けはトランザクション内で行う。
+     * @param  StoreBookRequest  $request  登録情報
+     * @return RedirectResponse 書籍詳細画面へのリダイレクト
      */
     public function store(StoreBookRequest $request): RedirectResponse
     {
@@ -105,6 +110,12 @@ class BookController extends Controller
             ->with('success', '書籍を登録しました。');
     }
 
+    /**
+     * 書籍と関連情報を取得し、詳細画面を表示する。
+     *
+     * @param  Book  $book  表示対象の書籍
+     * @return View 書籍詳細画面
+     */
     public function show(Book $book): View
     {
         $book->load([
@@ -116,6 +127,12 @@ class BookController extends Controller
         return view('books.show', compact('book'));
     }
 
+    /**
+     * 所有者の認可を行い、書籍編集画面を表示する。
+     *
+     * @param  Book  $book  編集対象の書籍
+     * @return View 書籍編集画面
+     */
     public function edit(Book $book): View
     {
         $this->authorize('update', $book);
@@ -127,9 +144,11 @@ class BookController extends Controller
     }
 
     /**
-     * 書籍情報と関連するジャンルを更新する。
+     * 所有者の認可を行い、書籍とジャンルを更新する。
      *
-     * 所有者の認可を行い、更新処理はトランザクション内で行う。
+     * @param  UpdateBookRequest  $request  更新情報
+     * @param  Book  $book  更新対象の書籍
+     * @return RedirectResponse 書籍詳細画面へのリダイレクト
      */
     public function update(
         UpdateBookRequest $request,
@@ -157,6 +176,12 @@ class BookController extends Controller
             ->with('success', '書籍を更新しました。');
     }
 
+    /**
+     * 所有者の認可を行い、書籍を削除する。
+     *
+     * @param  Book  $book  削除対象の書籍
+     * @return RedirectResponse 書籍一覧画面へのリダイレクト
+     */
     public function destroy(Book $book): RedirectResponse
     {
         $this->authorize('delete', $book);

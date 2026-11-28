@@ -21,6 +21,8 @@ class ProcessReadingPlans extends Command
      * 目標日の3日前と当日にリマインダー通知を送る。
      * 目標日の翌日以降は進行中の計画を期限切れに変更する。
      * 目標日の3日後には期限切れの計画に期限超過通知を送る。
+     *
+     * @return int コマンドの終了コード
      */
     public function handle(): int
     {
@@ -79,6 +81,9 @@ class ProcessReadingPlans extends Command
      *
      * 通知データのreading_plan_idとtimingを照合し、
      * バッチ再実行による通知の重複作成を防止する。
+     *
+     * @param  ReadingPlan  $readingPlan  通知対象の読書計画
+     * @param  string  $timing  通知タイミング
      */
     private function notify(
         ReadingPlan $readingPlan,
