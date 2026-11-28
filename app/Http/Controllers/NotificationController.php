@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
+use Illuminate\Notifications\DatabaseNotification;
 use Illuminate\View\View;
 
 class NotificationController extends Controller
@@ -27,18 +28,16 @@ class NotificationController extends Controller
     /**
      * ログインユーザー自身の通知を既読にする。
      *
-     * 対象の通知が存在しない場合は404を返す。
+     * 対象の通知が存在しない場合、または他人の通知の場合は404を返す。
      *
-     * @param  Request  $request  ログインユーザー情報を含むリクエスト
      * @param  string  $notificationId  既読にする通知のID
      * @return RedirectResponse 通知一覧画面へのリダイレクト
      */
-    public function read(Request $request, string $notificationId): RedirectResponse
+    public function read(string $notificationId): RedirectResponse
     {
-        $notification = $request->user()
-            ->notifications()
-            ->where('id', $notificationId)
-            ->firstOrFail();
+        $notification = DatabaseNotification::findOrFail($notificationId);
+
+        $this->authorize('read', $notification);
 
         $notification->markAsRead();
 
