@@ -114,6 +114,47 @@ class BookApiErrorResponseTest extends TestCase
         ]);
     }
 
+    public function test_other_user_update_with_invalid_data_returns_json_forbidden(): void
+    {
+        $book = $this->createBook();
+
+        Sanctum::actingAs(User::factory()->create());
+
+        $response = $this->put('/api/v1/books/'.$book->id, []);
+
+        $response
+            ->assertForbidden()
+            ->assertJsonStructure(['message']);
+
+        $this->assertDatabaseHas('books', [
+            'id' => $book->id,
+            'title' => '既存書籍',
+        ]);
+    }
+
+    public function test_owner_update_with_invalid_data_returns_json_validation_errors(): void
+    {
+        $book = $this->createBook();
+
+        Sanctum::actingAs(User::findOrFail($book->user_id));
+
+        $response = $this->put('/api/v1/books/'.$book->id, []);
+
+        $response
+            ->assertUnprocessable()
+            ->assertJsonValidationErrors([
+                'title',
+                'author',
+                'isbn',
+                'genres',
+            ]);
+
+        $this->assertDatabaseHas('books', [
+            'id' => $book->id,
+            'title' => '既存書籍',
+        ]);
+    }
+
     public function test_other_user_deletion_returns_json_forbidden(): void
     {
         $book = $this->createBook();

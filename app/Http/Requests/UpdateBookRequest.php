@@ -8,11 +8,11 @@ use Illuminate\Validation\Rule;
 class UpdateBookRequest extends FormRequest
 {
     /**
-     * Determine if the user is authorized to make this request.
+     * 書籍の所有者のみ更新を許可する。
      */
     public function authorize(): bool
     {
-        return true;
+        return $this->user()->can('update', $this->route('book'));
     }
 
     /**
