@@ -11,8 +11,7 @@ class ReportController extends Controller
     /**
      * ログインユーザーのレビューを集計し、読書レポートを表示する。
      *
-     * レビュー数、読書冊数、平均評価、評価分布、
-     * 高評価書籍、ジャンル別評価を取得する。
+     * @return View 読書レポート画面
      */
     public function index(): View
     {
@@ -36,7 +35,10 @@ class ReportController extends Controller
     }
 
     /**
-     * 評価1〜5のそれぞれについて、レビュー件数を集計する。
+     * 評価1〜5ごとのレビュー件数を集計する。
+     *
+     * @param  Collection  $reviews  集計対象のレビュー
+     * @return Collection 評価別のレビュー件数
      */
     private function ratingDistribution(Collection $reviews): Collection
     {
@@ -47,7 +49,10 @@ class ReportController extends Controller
     }
 
     /**
-     * 評価4以上のレビューから、評価の高い上位5件の書籍情報を取得する。
+     * 評価4以上の書籍から評価の高い上位5件を取得する。
+     *
+     * @param  Collection  $reviews  集計対象のレビュー
+     * @return Collection 高評価書籍の一覧
      */
     private function topRatedBooks(Collection $reviews): Collection
     {
@@ -65,10 +70,10 @@ class ReportController extends Controller
     }
 
     /**
-     * レビューをジャンルごとに集計し、平均評価の上位5件を取得する。
+     * ジャンル別にレビューを集計し、平均評価の上位5件を取得する。
      *
-     * 複数ジャンルに属する書籍のレビューは、
-     * 紐づく各ジャンルの評価集計に含める。
+     * @param  Collection  $reviews  集計対象のレビュー
+     * @return Collection ジャンル別の集計結果
      */
     private function genreRatings(Collection $reviews): Collection
     {

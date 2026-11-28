@@ -8,10 +8,9 @@ use Illuminate\View\View;
 class RankingController extends Controller
 {
     /**
-     * 書籍の平均評価に基づくランキングを表示する。
+     * 平均評価の高い書籍上位10件を表示する。
      *
-     * レビューが投稿されている書籍を対象に、
-     * 平均評価の降順で上位10件を取得する。
+     * @return View ランキング画面
      */
     public function index(): View
     {
