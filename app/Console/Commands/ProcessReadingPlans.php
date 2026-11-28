@@ -6,6 +6,7 @@ use App\Enums\ReadingPlanStatus;
 use App\Models\ReadingPlan;
 use App\Notifications\ReadingPlanReminderNotification;
 use Illuminate\Console\Command;
+use Illuminate\Support\Facades\Notification;
 
 class ProcessReadingPlans extends Command
 {
@@ -93,7 +94,8 @@ class ProcessReadingPlans extends Command
             return;
         }
 
-        $readingPlan->user->notify(
+        Notification::send(
+            $readingPlan->user,
             new ReadingPlanReminderNotification(
                 $readingPlan,
                 $timing
