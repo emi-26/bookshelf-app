@@ -33,8 +33,10 @@ class BookController extends Controller
             ->withAvg('reviews', 'rating')
             ->withCount('reviews')
             ->when(
-                $validated['keyword'] ?? null,
-                function ($query, $keyword) {
+                $request->filled('keyword'),
+                function ($query) use ($validated) {
+                    $keyword = $validated['keyword'];
+
                     $query->where(function ($query) use ($keyword) {
                         $query->where('title', 'like', "%{$keyword}%")
                             ->orWhere('author', 'like', "%{$keyword}%")

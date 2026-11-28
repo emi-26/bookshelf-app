@@ -25,7 +25,9 @@ class BookController extends Controller
         $query = Book::query()
             ->with('genres')
             ->withAvg('reviews', 'rating')
-            ->when($request->keyword, function ($query, $keyword) {
+            ->when($request->filled('keyword'), function ($query) use ($request) {
+                $keyword = $request->input('keyword');
+
                 $query->where(function ($query) use ($keyword) {
                     $query->where('title', 'like', "%{$keyword}%")
                         ->orWhere('author', 'like', "%{$keyword}%");
