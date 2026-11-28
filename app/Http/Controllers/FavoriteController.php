@@ -9,6 +9,11 @@ use Illuminate\View\View;
 
 class FavoriteController extends Controller
 {
+    /**
+     * ログインユーザーのお気に入り書籍を10件ずつ取得し、一覧表示する。
+     *
+     * @return View お気に入り一覧画面
+     */
     public function index(): View
     {
         $books = Auth::user()
@@ -20,6 +25,9 @@ class FavoriteController extends Controller
 
     /**
      * ログインユーザーのお気に入り登録・解除を切り替える。
+     *
+     * @param  Book  $book  登録・解除する書籍
+     * @return RedirectResponse 操作元の画面へのリダイレクト
      */
     public function toggle(Book $book): RedirectResponse
     {

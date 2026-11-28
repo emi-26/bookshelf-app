@@ -10,6 +10,9 @@ class ReviewLikeController extends Controller
 {
     /**
      * ログインユーザーのレビューへのいいね・解除を切り替える。
+     *
+     * @param  Review  $review  いいね・解除するレビュー
+     * @return RedirectResponse 操作元の画面へのリダイレクト
      */
     public function toggle(Review $review): RedirectResponse
     {
