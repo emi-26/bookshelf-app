@@ -5,8 +5,10 @@ namespace App\Providers;
 use App\Models\Book;
 use App\Models\ReadingPlan;
 use App\Policies\BookPolicy;
+use App\Policies\NotificationPolicy;
 use App\Policies\ReadingPlanPolicy;
 use Illuminate\Foundation\Support\Providers\AuthServiceProvider as ServiceProvider;
+use Illuminate\Notifications\DatabaseNotification;
 
 class AuthServiceProvider extends ServiceProvider
 {
@@ -18,6 +20,7 @@ class AuthServiceProvider extends ServiceProvider
     protected $policies = [
         Book::class => BookPolicy::class,
         ReadingPlan::class => ReadingPlanPolicy::class,
+        DatabaseNotification::class => NotificationPolicy::class,
     ];
 
     /**
