@@ -4,6 +4,7 @@ namespace Tests\Feature;
 
 use App\Models\User;
 use Illuminate\Foundation\Testing\RefreshDatabase;
+use Illuminate\Http\Client\ConnectionException;
 use Illuminate\Support\Facades\Http;
 use Tests\TestCase;
 
@@ -29,7 +30,6 @@ class IsbnSearchTest extends TestCase
             ->get(route('books.isbn.show', '123'));
 
         $response->assertStatus(422);
-
         $response->assertJson([
             'error' => 'ISBNは13桁で入力してください。',
         ]);
@@ -65,7 +65,6 @@ class IsbnSearchTest extends TestCase
             ->get(route('books.isbn.show', '9784101010014'));
 
         $response->assertOk();
-
         $response->assertJson([
             'title' => 'テスト書籍',
             'author' => '著者A, 著者B',
@@ -90,7 +89,6 @@ class IsbnSearchTest extends TestCase
             ->get(route('books.isbn.show', '9784101010014'));
 
         $response->assertNotFound();
-
         $response->assertJson([
             'error' => '書籍が見つかりませんでした。',
         ]);
@@ -112,7 +110,24 @@ class IsbnSearchTest extends TestCase
             ->get(route('books.isbn.show', '9784101010014'));
 
         $response->assertStatus(502);
+        $response->assertJson([
+            'error' => '書籍情報の取得に失敗しました。',
+        ]);
+    }
 
+    public function test_error_is_returned_when_google_books_connection_fails(): void
+    {
+        Http::fake(function () {
+            throw new ConnectionException('Connection failed.');
+        });
+
+        $user = User::factory()->create();
+
+        $response = $this
+            ->actingAs($user)
+            ->get(route('books.isbn.show', '9784101010014'));
+
+        $response->assertStatus(502);
         $response->assertJson([
             'error' => '書籍情報の取得に失敗しました。',
         ]);
