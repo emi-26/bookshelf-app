@@ -65,6 +65,30 @@ class BookSearchTest extends TestCase
         $this->assertSame('PHP入門', $books->first()->title);
     }
 
+    public function test_books_can_be_searched_by_zero_keyword(): void
+    {
+        $this->createBook(
+            'Laravel 10入門',
+            '山田太郎',
+            '9781234567890',
+            $this->novelGenre
+        );
+
+        $this->createBook(
+            'PHP入門',
+            '鈴木花子',
+            '9781234567891',
+            $this->businessGenre
+        );
+
+        $books = $this->getBooks([
+            'keyword' => '0',
+        ]);
+
+        $this->assertCount(1, $books);
+        $this->assertSame('Laravel 10入門', $books->first()->title);
+    }
+
     public function test_books_can_be_filtered_by_genre(): void
     {
         $this->createBook(
