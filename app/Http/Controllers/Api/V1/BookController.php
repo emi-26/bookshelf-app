@@ -20,6 +20,9 @@ class BookController extends Controller
      *
      * タイトル・著者名・ISBNによる検索、ジャンルの絞り込みに対応する。
      * 検索結果は指定された件数（デフォルト20件）でページネーションする。
+     *
+     * @param  BookIndexRequest  $request  検証済みの検索条件を含むリクエスト
+     * @return AnonymousResourceCollection 書籍一覧のAPIリソースコレクション
      */
     public function index(BookIndexRequest $request): AnonymousResourceCollection
     {
@@ -60,6 +63,9 @@ class BookController extends Controller
      *
      * 登録処理はトランザクション内で行い、
      * 登録した書籍情報をHTTPステータス201で返す。
+     *
+     * @param  StoreBookRequest  $request  検証済みの書籍登録内容を含むリクエスト
+     * @return JsonResponse 登録した書籍のJSONレスポンス（HTTP 201）
      */
     public function store(StoreBookRequest $request): JsonResponse
     {
@@ -91,6 +97,14 @@ class BookController extends Controller
             ->setStatusCode(Response::HTTP_CREATED);
     }
 
+    /**
+     * 指定された書籍の詳細情報を取得する。
+     *
+     * 関連ジャンル・レビュー投稿者・平均評価・レビュー件数を取得する。
+     *
+     * @param  Book  $book  詳細を取得する書籍
+     * @return BookResource 書籍詳細のAPIリソース
+     */
     public function show(Book $book): BookResource
     {
         $book->load([
@@ -108,6 +122,10 @@ class BookController extends Controller
      *
      * 所有者の認可を行い、更新処理はトランザクション内で行う。
      * 更新後の書籍情報を返す。
+     *
+     * @param  UpdateBookRequest  $request  検証済みの更新内容を含むリクエスト
+     * @param  Book  $book  更新対象の書籍
+     * @return BookResource 更新後の書籍のAPIリソース
      */
     public function update(
         UpdateBookRequest $request,
@@ -131,6 +149,12 @@ class BookController extends Controller
         return new BookResource($book);
     }
 
+    /**
+     * 所有者の認可を確認し、指定された書籍を削除する。
+     *
+     * @param  Book  $book  削除対象の書籍
+     * @return Response 本文なしのレスポンス（HTTP 204）
+     */
     public function destroy(Book $book): Response
     {
         $this->authorize('delete', $book);
