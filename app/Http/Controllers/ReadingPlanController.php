@@ -13,6 +13,12 @@ use Illuminate\View\View;
 
 class ReadingPlanController extends Controller
 {
+    /**
+     * ログインユーザーの読書計画を取得し、指定された状態で絞り込んで一覧表示する。
+     *
+     * @param  Request  $request  一覧の絞り込み条件を含むリクエスト
+     * @return View 読書計画一覧画面
+     */
     public function index(Request $request): View
     {
         $currentStatus = $request->status;
@@ -33,6 +39,11 @@ class ReadingPlanController extends Controller
         );
     }
 
+    /**
+     * 読書計画の登録画面を表示する。
+     *
+     * @return View 読書計画登録画面
+     */
     public function create(): View
     {
         $books = Book::orderBy('title')->get();
@@ -40,6 +51,12 @@ class ReadingPlanController extends Controller
         return view('reading-plans.create', compact('books'));
     }
 
+    /**
+     * ログインユーザーの読書計画を新規登録する。
+     *
+     * @param  StoreReadingPlanRequest  $request  検証済みの登録内容を含むリクエスト
+     * @return RedirectResponse 読書計画一覧画面へのリダイレクト
+     */
     public function store(
         StoreReadingPlanRequest $request
     ): RedirectResponse {
@@ -56,6 +73,12 @@ class ReadingPlanController extends Controller
             ->with('success', '読書計画を登録しました。');
     }
 
+    /**
+     * 編集権限を確認し、指定された読書計画の編集画面を表示する。
+     *
+     * @param  ReadingPlan  $readingPlan  編集対象の読書計画
+     * @return View 読書計画編集画面
+     */
     public function edit(ReadingPlan $readingPlan): View
     {
         $this->authorize('update', $readingPlan);
@@ -68,6 +91,13 @@ class ReadingPlanController extends Controller
         );
     }
 
+    /**
+     * 編集権限を確認し、読書計画の期日を更新する。
+     *
+     * @param  UpdateReadingPlanRequest  $request  検証済みの更新内容を含むリクエスト
+     * @param  ReadingPlan  $readingPlan  更新対象の読書計画
+     * @return RedirectResponse 読書計画一覧画面へのリダイレクト
+     */
     public function update(
         UpdateReadingPlanRequest $request,
         ReadingPlan $readingPlan
@@ -83,6 +113,12 @@ class ReadingPlanController extends Controller
             ->with('success', '読書計画を更新しました。');
     }
 
+    /**
+     * 編集権限を確認し、読書計画を完了状態にして完了日時を保存する。
+     *
+     * @param  ReadingPlan  $readingPlan  読了対象の読書計画
+     * @return RedirectResponse 読書計画一覧画面へのリダイレクト
+     */
     public function complete(
         ReadingPlan $readingPlan
     ): RedirectResponse {
@@ -98,6 +134,12 @@ class ReadingPlanController extends Controller
             ->with('success', '読了しました。');
     }
 
+    /**
+     * 削除権限を確認し、指定された読書計画を削除する。
+     *
+     * @param  ReadingPlan  $readingPlan  削除対象の読書計画
+     * @return RedirectResponse 読書計画一覧画面へのリダイレクト
+     */
     public function destroy(
         ReadingPlan $readingPlan
     ): RedirectResponse {
