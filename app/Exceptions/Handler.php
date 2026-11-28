@@ -19,6 +19,14 @@ class Handler extends ExceptionHandler
     ];
 
     /**
+     * Determine if the exception should be rendered as JSON.
+     */
+    protected function shouldReturnJson($request, Throwable $e): bool
+    {
+        return $request->is('api/*') || parent::shouldReturnJson($request, $e);
+    }
+
+    /**
      * Register the exception handling callbacks for the application.
      */
     public function register(): void
