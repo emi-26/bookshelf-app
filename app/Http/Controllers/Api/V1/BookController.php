@@ -55,7 +55,8 @@ class BookController extends Controller
                     );
                 }
             )
-            ->paginate($validated['per_page'] ?? 20);
+            ->paginate($validated['per_page'] ?? 20)
+            ->withQueryString();
 
         return BookResource::collection($books);
     }
